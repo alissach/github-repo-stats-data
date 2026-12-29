@@ -8,7 +8,7 @@ import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { addDays, dataBounds, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
-import { applyTheme, initialTheme } from "@/lib/theme"
+import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
 const STAT_LABELS: [Metric, string][] = [
   ["views", "Views"],
@@ -68,7 +68,7 @@ function ThemeToggle() {
       className="border-input bg-card dark:bg-card"
       aria-label={`Switch to ${next} mode`}
       onClick={() => {
-        localStorage.setItem("theme", next)
+        saveTheme(next)
         applyTheme(next)
         setTheme(next)
       }}
