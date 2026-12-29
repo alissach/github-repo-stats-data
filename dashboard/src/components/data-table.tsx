@@ -1,7 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { bucketUnit, buckets, formatRange, METRICS, sum, type Range, type Repo } from "@/lib/stats"
 
-const HEADINGS = ["Views", "Visitors", "Clones", "Cloners"]
+const HEADINGS = ["Views", "Visitors", "Others (est.)", "Clones", "Cloners"]
 
 export function DataTable({ repos, range }: { repos: Repo[]; range: Range }) {
   return (

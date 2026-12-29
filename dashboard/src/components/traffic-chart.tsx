@@ -69,7 +69,7 @@ export function TrafficChart({
 
   return (
     <Card className="min-w-0 gap-4">
-      <CardHeader>
+      <CardHeader className="max-sm:flex max-sm:flex-col">
         <CardTitle>
           <h2>{title}</h2>
         </CardTitle>

@@ -1,4 +1,4 @@
-export type Metric = "views" | "visitors" | "clones" | "cloners"
+export type Metric = "views" | "visitors" | "others" | "clones" | "cloners"
 type DailyRow = [date: string, views: number, visitors: number, clones: number, cloners: number]
 type SnapshotRow = [name: string, total: number, unique: number]
 type SnapshotKind = "paths" | "referrers"
@@ -15,8 +15,20 @@ export type Repo = {
 export type Range = { from: string; to: string }
 export type Bucket = Range & { label: string }
 
-export const METRICS: Metric[] = ["views", "visitors", "clones", "cloners"]
-const COLUMN: Record<Metric, 1 | 2 | 3 | 4> = { views: 1, visitors: 2, clones: 3, cloners: 4 }
+export const METRICS: Metric[] = ["views", "visitors", "others", "clones", "cloners"]
+
+/**
+ * GitHub never says who visited, so "others" is an estimate: each repo's unique
+ * visitors that day, minus one for the owner.
+ */
+const VALUE: Record<Metric, (row: DailyRow) => number> = {
+  views: (row) => row[1],
+  visitors: (row) => row[2],
+  others: (row) => Math.max(row[2] - 1, 0),
+  clones: (row) => row[3],
+  cloners: (row) => row[4],
+}
+
 const DAY_MS = 86_400_000
 const MAIN_PAGE = "Main page"
 
@@ -47,7 +59,7 @@ export const sum = (repos: Repo[], metric: Metric, { from, to }: Range) =>
   repos.reduce(
     (total, repo) =>
       repo.daily.reduce(
-        (n, row) => (row[0] >= from && row[0] <= to ? n + row[COLUMN[metric]] : n),
+        (n, row) => (row[0] >= from && row[0] <= to ? n + VALUE[metric](row) : n),
         total
       ),
     0

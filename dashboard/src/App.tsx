@@ -13,6 +13,7 @@ import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 const STAT_LABELS: [Metric, string][] = [
   ["views", "Views"],
   ["visitors", "Unique visitors"],
+  ["others", "Other visitors (est.)"],
   ["clones", "Clones"],
   ["cloners", "Unique cloners"],
 ]
@@ -149,7 +150,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
         </Select>
       </section>
 
-      <section aria-label="Totals" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section aria-label="Totals" className="grid grid-cols-2 gap-4 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-5">
         {STAT_LABELS.map(([metric, label]) => (
           <StatCard
             key={metric}
@@ -161,6 +162,16 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
         ))}
       </section>
 
+      <section className="-mt-2 max-w-3xl text-sm text-muted-foreground">
+        <h2 className="font-medium text-foreground">How other visitors are estimated</h2>
+        <p>
+          GitHub doesn't say who visited. For each repo and day, this takes the unique visitors and subtracts one for
+          the repo owner, then adds up the days. For example, 9 visitors counts as 8 others, and 1 counts as 0. It runs
+          low on days the owner didn't visit, and can run high if the owner used more than one device or bots visited.
+          Someone who visits on two days, or two repos, counts twice.
+        </p>
+      </section>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <TrafficChart
           title="Views"
@@ -170,6 +181,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           options={[
             { metric: "views", label: "Total", description: "Every page load on GitHub, including repeat visits and refreshes." },
             { metric: "visitors", label: "Unique", description: "Different people per day, added up. Someone who visits on two days counts twice." },
+            { metric: "others", label: "Others", description: "Estimated visitors besides the repo owner. Each repo's unique visitors per day, minus one." },
           ]}
         />
         <TrafficChart
