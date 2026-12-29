@@ -137,3 +137,21 @@ export const repoColor = (allRepos: Repo[], repo: Repo) => {
   const index = allRepos.indexOf(repo)
   return index < 8 ? `var(--series-${index + 1})` : "var(--muted-foreground)"
 }
+
+/** Unique cloners on days the same repo was also viewed. The rest look automated. */
+export const clonersOnViewedDays = (repos: Repo[], { from, to }: Range) =>
+  repos
+    .flatMap((repo) => repo.daily)
+    .filter((row) => row[0] >= from && row[0] <= to && VALUE.views(row) > 0)
+    .reduce((n, row) => n + VALUE.cloners(row), 0)
+
+/** Every site in the range's snapshots, ordered by its highest 14-day view total. */
+export function referrerNames(repos: Repo[], range: Range) {
+  const last = addDays(range.to, 1)
+  const highest = new Map<string, number>()
+  for (const repo of repos)
+    for (const [day, rows] of Object.entries(repo.referrers))
+      if (day >= range.from && day <= last)
+        for (const [name, total] of rows) highest.set(name, Math.max(highest.get(name) ?? 0, total))
+  return [...highest].sort((a, b) => b[1] - a[1]).map(([name]) => name)
+}

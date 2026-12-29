@@ -4,6 +4,7 @@ import { BarList } from "@/components/bar-list"
 import { DataTable } from "@/components/data-table"
 import { DateFilter, PRESETS } from "@/components/date-filter"
 import { StatCard } from "@/components/stat-card"
+import { Summary } from "@/components/summary"
 import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -159,6 +160,8 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           </SelectContent>
         </Select>
       </section>
+
+      <Summary repos={repos} range={range} />
 
       <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
         {STATS.map(({ metric, label, unique }) => (
