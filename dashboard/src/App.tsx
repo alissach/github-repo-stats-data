@@ -11,16 +11,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { addDays, dataBounds, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
-const STATS: { metric: Metric; label: string; unique?: { metric: Metric; label: string } }[] = [
-  { metric: "views", label: "Views", unique: { metric: "visitors", label: "daily visitors" } },
+// GitHub counts people per day. Added up, that is the most there could be,
+// because someone who returns on another day is counted again.
+const STATS: { metric: Metric; label: string; by?: { metric: Metric; one: string; many: string } }[] = [
+  { metric: "views", label: "Views", by: { metric: "visitors", one: "person", many: "people" } },
   { metric: "others", label: "Other visitors (est.)" },
-  { metric: "clones", label: "Clones", unique: { metric: "cloners", label: "daily cloners" } },
+  { metric: "clones", label: "Clones", by: { metric: "cloners", one: "person or bot", many: "people or bots" } },
 ]
+
+const upTo = (n: number, one: string, many: string) =>
+  n === 0 ? undefined : n === 1 ? `by 1 ${one}` : `by up to ${n.toLocaleString("en-US")} ${many}`
 
 const OTHERS_INFO = {
   title: "How other visitors are estimated",
   body: [
-    "GitHub doesn't say who visited. For each repo and day, this takes the daily visitors and subtracts one for the repo owner, then adds up the days. For example, 9 visitors counts as 8 others, and 1 counts as 0.",
+    "GitHub doesn't say who visited. For each repo and day, this takes that day's visitors and subtracts one for the repo owner, then adds up the days. For example, 9 visitors counts as 8 others, and 1 counts as 0.",
     "It runs low on days the owner didn't visit, and can run high if the owner used more than one device or bots visited. Someone who comes back another day, or visits another repo, is counted again.",
   ],
 }
@@ -164,12 +169,12 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
       <Summary repos={repos} range={range} />
 
       <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
-        {STATS.map(({ metric, label, unique }) => (
+        {STATS.map(({ metric, label, by }) => (
           <StatCard
             key={metric}
             label={label}
             value={sum(repos, metric, range)}
-            detail={unique && `${sum(repos, unique.metric, range).toLocaleString("en-US")} ${unique.label}`}
+            detail={by && upTo(sum(repos, by.metric, range), by.one, by.many)}
             previous={previous ? sum(repos, metric, previous) : 0}
             previousRange={previous}
             info={metric === "others" ? OTHERS_INFO : undefined}
@@ -184,9 +189,9 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           repos={repos}
           range={range}
           options={[
-            { metric: "views", label: "Total", description: "Every page load on GitHub, including repeat visits and refreshes." },
-            { metric: "visitors", label: "Daily visitors", description: "Each person counts once per day, so someone who comes back another day is counted again." },
-            { metric: "others", label: "Others", description: "Estimated visitors besides the repo owner. Each repo's daily visitors, minus one." },
+            { metric: "views", label: "Views", description: "Every page load on GitHub, including repeat visits and refreshes." },
+            { metric: "visitors", label: "Visitors", description: "How many people came each day. Someone who comes back another day is counted again." },
+            { metric: "others", label: "Others", description: "Estimated visitors besides the repo owner. Each repo's visitors that day, minus one." },
           ]}
         />
         <TrafficChart
@@ -195,8 +200,8 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           repos={repos}
           range={range}
           options={[
-            { metric: "clones", label: "Total", description: "Full copies downloaded with Git. Bots clone too, and Download ZIP isn't counted." },
-            { metric: "cloners", label: "Daily cloners", description: "Each person or bot counts once per day, so cloning again another day is counted again." },
+            { metric: "clones", label: "Clones", description: "Full copies downloaded with Git. Bots clone too, and Download ZIP isn't counted." },
+            { metric: "cloners", label: "Cloners", description: "How many people or bots cloned each day. Cloning again another day is counted again." },
           ]}
         />
         <BarList title="Referrers" description="Sites that sent visitors here. Typed and bookmarked links aren't listed." {...referrers} />

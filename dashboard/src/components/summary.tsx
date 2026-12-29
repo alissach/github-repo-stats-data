@@ -14,12 +14,14 @@ function cloneAnswer(repos: Repo[], range: Range) {
   const automated = cloners - maybePeople
   const headline =
     maybePeople === 0
-      ? `Probably no people among ${count(cloners, "daily cloner")}`
-      : `${maybePeople.toLocaleString("en-US")} of ${count(cloners, "daily cloner")} may be people`
+      ? "Probably no real people cloned"
+      : maybePeople === 1
+        ? "1 cloner may be a real person"
+        : `${count(maybePeople, "cloner")} may be real people`
   const reason =
     automated === 0
-      ? "All of them came on days when someone also viewed that repo."
-      : `${automated === cloners ? "All of them" : automated.toLocaleString("en-US")} came on days when nobody viewed that repo, which usually means bots or automated tools.`
+      ? `${cloners === 1 ? "It" : `All ${cloners.toLocaleString("en-US")}`} came on a day when someone also viewed that repo.`
+      : `${automated === cloners ? `${cloners === 1 ? "The only cloner" : `All ${count(cloners, "cloner")}`}` : automated === 1 ? "The other one" : `The other ${automated.toLocaleString("en-US")}`} came on ${automated === 1 ? "a day" : "days"} when nobody viewed that repo, which usually means bots or automated tools.`
   return { headline, detail: `${reason} This is a rough signal and can include the repo owner. ${limits}` }
 }
 

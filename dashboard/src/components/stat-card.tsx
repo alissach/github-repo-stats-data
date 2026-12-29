@@ -19,6 +19,7 @@ export function StatCard({
   info?: { title: string; body: string[] }
 }) {
   const change = value - previous
+  const days = previousRange ? dayCount(previousRange) : 0
   const Icon = change > 0 ? ArrowUpRight : change < 0 ? ArrowDownRight : ArrowRight
   return (
     <Card className="gap-1 px-5 py-4">
@@ -56,7 +57,7 @@ export function StatCard({
             <span className="font-medium text-foreground">
               {change === 0 ? "No change" : `${change > 0 ? "+" : "−"}${Math.abs(change).toLocaleString("en-US")}`}
             </span>{" "}
-            from {previous.toLocaleString("en-US")} in the previous {dayCount(previousRange)} days
+            from {previous.toLocaleString("en-US")} in the previous {days === 1 ? "day" : `${days} days`}
           </span>
         </p>
       ) : (
