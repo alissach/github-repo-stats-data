@@ -9,7 +9,7 @@ import { Summary } from "@/components/summary"
 import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { addDays, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
+import { addDays, dataBounds, entryTrends, longDate, MAIN_PAGE, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
 // GitHub counts people per day. Added up, that is the most there could be,
@@ -141,6 +141,10 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
   const previous = previousRange(range, bounds)
   const referrers = topEntries(allRepos, repos, "referrers", range)
   const paths = topEntries(allRepos, repos, "paths", range)
+  const pathTrends = entryTrends(allRepos, repos, "paths", range)
+  // With several repos, a main page is listed under the repo's name
+  const onlyMainPages =
+    pathTrends.length > 0 && pathTrends.every(({ name }) => name === MAIN_PAGE || repos.some((r) => r.name === name))
 
   return (
     <>
@@ -209,7 +213,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           ]}
         />
         <BarList title="Referrers" description="Sites that sent visitors here. Typed and bookmarked links aren't listed." {...referrers} trends={entryTrends(allRepos, repos, "referrers", range)} range={range} />
-        <BarList title="Top paths" description="The pages people opened most inside the repo." {...paths} trends={entryTrends(allRepos, repos, "paths", range)} range={range} />
+        <BarList title="Top paths" description="The pages people opened most inside the repo." {...paths} trends={pathTrends} range={range} defaultView="Over time" note={onlyMainPages ? "No other pages were recorded for these dates." : undefined} />
       </div>
 
       <StarsAndForks repos={repos} range={range} />

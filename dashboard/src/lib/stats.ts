@@ -39,7 +39,7 @@ const VALUE: Record<Metric, (row: DailyRow) => number> = {
 }
 
 const DAY_MS = 86_400_000
-const MAIN_PAGE = "Main page"
+export const MAIN_PAGE = "Main page"
 
 export const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10)
@@ -198,7 +198,6 @@ export function entryTrends(allRepos: Repo[], repos: Repo[], kind: SnapshotKind,
       summary: Math.max(...values.values()),
     }))
     .sort((a, b) => b.summary - a.summary || total(b) - total(a) || a.name.localeCompare(b.name))
-    .slice(0, 15)
 }
 
 /** Running totals, leaving out anything still at 0 when the range ends. */
