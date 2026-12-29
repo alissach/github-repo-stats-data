@@ -212,3 +212,8 @@ export const starsAndForks = (repos: Repo[], range: Range): TrendRow[] =>
       return [{ name: `${repo.name} ${kind}`, points, summary }]
     })
   )
+
+export function busiestRepo(repos: Repo[]) {
+  const bounds = dataBounds(repos)
+  return repos.reduce((best, repo) => (sum([repo], "views", bounds) > sum([best], "views", bounds) ? repo : best))
+}

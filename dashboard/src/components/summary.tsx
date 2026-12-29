@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card"
-import { clonersOnViewedDays, referrerNames, sum, type Range, type Repo } from "@/lib/stats"
+import { clonersOnViewedDays, formatRange, referrerNames, sum, type Range, type Repo } from "@/lib/stats"
 
 const list = new Intl.ListFormat("en-US", { type: "conjunction" })
 const count = (n: number, noun: string) => `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`
@@ -49,7 +49,12 @@ export function Summary({ repos, range }: { repos: Repo[]; range: Range }) {
   ]
   return (
     <Card className="gap-4 px-6 py-5">
-      <h2 className="font-semibold">What this means</h2>
+      <div>
+        <h2 className="font-semibold">What this means</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {repos.length === 1 ? repos[0].name : "All repos combined"}, {formatRange(range)}
+        </p>
+      </div>
       <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
         {answers.map((a) => (
           <div key={a.question}>

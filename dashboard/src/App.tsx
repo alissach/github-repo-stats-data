@@ -9,7 +9,7 @@ import { Summary } from "@/components/summary"
 import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { addDays, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
+import { addDays, busiestRepo, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
 // GitHub counts people per day. Added up, that is the most there could be,
@@ -44,7 +44,7 @@ function readFilters(): Filters {
   const custom = isDate(from) && isDate(to) && from <= to ? { from, to } : null
   const preset = params.get("range") ?? ""
   return {
-    repo: params.get("repo") ?? "all",
+    repo: params.get("repo") ?? "",
     preset: custom ? "" : PRESETS.some((p) => p.value === preset) ? preset : "30",
     custom,
   }
@@ -52,7 +52,7 @@ function readFilters(): Filters {
 
 function writeFilters({ repo, preset, custom }: Filters) {
   const params = new URLSearchParams()
-  if (repo !== "all") params.set("repo", repo)
+  if (repo) params.set("repo", repo)
   if (custom) {
     params.set("from", custom.from)
     params.set("to", custom.to)
@@ -127,14 +127,16 @@ export default function App() {
 function Dashboard({ allRepos }: { allRepos: Repo[] }) {
   const [filters, setFilters] = useState(readFilters)
   const update = (changes: Partial<Filters>) => {
-    const next = { ...filters, ...changes }
+    const next = { ...filters, repo: selected?.name ?? "all", ...changes }
     setFilters(next)
     writeFilters(next)
   }
 
   const bounds = dataBounds(allRepos)
   const range = resolveRange(filters, bounds)
-  const selected = allRepos.find((r) => r.name === filters.repo)
+  // Opens on the repo with the most views unless the URL names another
+  const selected =
+    filters.repo === "all" ? undefined : (allRepos.find((r) => r.name === filters.repo) ?? busiestRepo(allRepos))
   const repos = selected ? [selected] : allRepos
   const previous = previousRange(range, bounds)
   const referrers = topEntries(allRepos, repos, "referrers", range)
@@ -147,6 +149,17 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
         data-sticky
         className="sticky top-0 z-20 -mx-4 -my-3 flex flex-wrap items-center gap-2 border-b bg-background px-4 py-3 sm:-mx-6 sm:px-6"
       >
+        <Select value={selected?.name ?? "all"} onValueChange={(repo) => update({ repo })}>
+          <SelectTrigger aria-label="Repo" className="bg-card font-medium max-sm:min-w-0 max-sm:flex-1 dark:bg-card">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {allRepos.map((repo) => (
+              <SelectItem key={repo.name} value={repo.name}>{repo.name}</SelectItem>
+            ))}
+            <SelectItem value="all">All repos combined</SelectItem>
+          </SelectContent>
+        </Select>
         <DateFilter
           preset={filters.preset}
           range={range}
@@ -154,17 +167,6 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           onPreset={(preset) => update({ preset, custom: null })}
           onCustom={(custom) => update({ preset: "", custom })}
         />
-        <Select value={selected?.name ?? "all"} onValueChange={(repo) => update({ repo })}>
-          <SelectTrigger aria-label="Repo" className="bg-card max-sm:min-w-0 max-sm:flex-1 dark:bg-card">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All repos</SelectItem>
-            {allRepos.map((repo) => (
-              <SelectItem key={repo.name} value={repo.name}>{repo.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </section>
 
       <Summary repos={repos} range={range} />
@@ -207,7 +209,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           ]}
         />
         <BarList title="Referrers" description="Sites that sent visitors here. Typed and bookmarked links aren't listed." {...referrers} trends={entryTrends(allRepos, repos, "referrers", range)} range={range} />
-        <BarList title="Top pages" description="The pages people opened most inside the repo." {...paths} trends={entryTrends(allRepos, repos, "paths", range)} range={range} />
+        <BarList title="Top paths" description="The pages people opened most inside the repo." {...paths} trends={entryTrends(allRepos, repos, "paths", range)} range={range} />
       </div>
 
       <StarsAndForks repos={repos} range={range} />

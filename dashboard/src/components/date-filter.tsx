@@ -37,24 +37,6 @@ export function DateFilter({
 
   return (
     <>
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        aria-label="Date range"
-        className="bg-card"
-        value={preset}
-        onValueChange={(value) => value && onPreset(value)}
-      >
-        {PRESETS.map((p) => (
-          <ToggleGroupItem
-            key={p.value}
-            value={p.value}
-            className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-          >
-            {p.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -69,7 +51,7 @@ export function DateFilter({
             aria-label={`Custom date range, showing ${formatRange(range)}`}
           >
             <CalendarIcon aria-hidden />
-            {formatRange(range)}
+            <span className="max-sm:hidden">{formatRange(range)}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-0" aria-label="Pick a custom date range">
@@ -106,6 +88,24 @@ export function DateFilter({
           </div>
         </PopoverContent>
       </Popover>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        aria-label="Date range"
+        className="bg-card"
+        value={preset}
+        onValueChange={(value) => value && onPreset(value)}
+      >
+        {PRESETS.map((p) => (
+          <ToggleGroupItem
+            key={p.value}
+            value={p.value}
+            className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          >
+            {p.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </>
   )
 }
