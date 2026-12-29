@@ -63,3 +63,45 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Add chart explanations to reports"
           git push
+
+  # Rebuild the dashboard with the new data and put it at the root of the
+  # data branch, where GitHub Pages serves it
+  publish-dashboard:
+    needs: add-explanations
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: github-repo-stats
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: main/dashboard/package-lock.json
+      - name: build
+        run: |
+          python main/scripts/build_dashboard_data.py data main/dashboard/public/data.json
+          cd main/dashboard
+          npm ci --ignore-scripts
+          npm run build
+      - name: commit and push
+        run: |
+          rm -rf data/assets
+          cp -r main/dashboard/dist/. data/
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Update dashboard"
+          git push

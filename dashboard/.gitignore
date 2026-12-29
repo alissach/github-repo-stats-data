@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Generated from the github-repo-stats branch by scripts/build_dashboard_data.py
+public/data.json
