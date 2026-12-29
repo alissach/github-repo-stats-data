@@ -4,7 +4,8 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { addDays, formatRange, type Range, type TrendRow } from "@/lib/stats"
 
-const VIEWS = ["Latest", "Over time"]
+const VIEWS = ["Latest", "Over time"] as const
+type View = (typeof VIEWS)[number]
 
 type Entry = { name: string; total: number; unique: number }
 
@@ -15,6 +16,8 @@ export function BarList({
   entries,
   trends,
   range,
+  defaultView = "Latest",
+  note,
 }: {
   title: string
   description: string
@@ -22,8 +25,10 @@ export function BarList({
   entries: Entry[]
   trends: TrendRow[]
   range: Range
+  defaultView?: View
+  note?: string
 }) {
-  const [view, setView] = useState(VIEWS[0])
+  const [view, setView] = useState<View>(defaultView)
   const nameLabel = title === "Referrers" ? "Site" : "Page"
   const max = Math.max(...entries.map((e) => e.total), 1)
   return (
@@ -34,7 +39,7 @@ export function BarList({
         </CardTitle>
         <CardDescription>{description}</CardDescription>
         <CardAction>
-          <ToggleGroup type="single" variant="outline" size="sm" aria-label={`${title} view`} value={view} onValueChange={(value) => value && setView(value)}>
+          <ToggleGroup type="single" variant="outline" size="sm" aria-label={`${title} view`} value={view} onValueChange={(value) => value && setView(value as View)}>
             {VIEWS.map((v) => (
               <ToggleGroupItem key={v} value={v} className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                 {v}
@@ -84,6 +89,7 @@ export function BarList({
             </tbody>
           </table>
         )}
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </CardContent>
     </Card>
   )

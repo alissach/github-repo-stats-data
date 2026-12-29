@@ -9,7 +9,7 @@ export function DataTable({ repos, range }: { repos: Repo[]; range: Range }) {
       <summary className="cursor-pointer rounded-xl px-6 py-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         Data table, per {bucketUnit(range)}
       </summary>
-      <div className="max-h-96 overflow-auto border-t px-4" tabIndex={0} role="region" aria-label="Data table">
+      <div className="overflow-x-auto border-t px-4 [&_[data-slot=table-container]]:overflow-visible" tabIndex={0} role="region" aria-label="Data table">
         <Table>
           <TableHeader>
             <TableRow>
