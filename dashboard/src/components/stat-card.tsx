@@ -9,6 +9,7 @@ export function StatCard({
   detail,
   previous,
   previousRange,
+  compare,
   info,
 }: {
   label: string
@@ -16,6 +17,7 @@ export function StatCard({
   detail?: string
   previous: number
   previousRange: Range | null
+  compare: boolean
   info?: { title: string; body: string[] }
 }) {
   const change = value - previous
@@ -50,7 +52,7 @@ export function StatCard({
         <span className="text-3xl font-semibold">{value.toLocaleString("en-US")}</span>
         {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
       </p>
-      {previousRange ? (
+      {!compare ? null : previousRange ? (
         <p className="flex items-start gap-1 text-xs text-muted-foreground">
           <Icon aria-hidden className="mt-px size-3.5 shrink-0" />
           <span>

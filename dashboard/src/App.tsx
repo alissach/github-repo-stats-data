@@ -177,6 +177,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
             detail={by && upTo(sum(repos, by.metric, range), by.one, by.many)}
             previous={previous ? sum(repos, metric, previous) : 0}
             previousRange={previous}
+            compare={filters.preset !== "all"}
             info={metric === "others" ? OTHERS_INFO : undefined}
           />
         ))}
