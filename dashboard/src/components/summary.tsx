@@ -14,8 +14,8 @@ function cloneAnswer(repos: Repo[], range: Range) {
   const automated = cloners - maybePeople
   const headline =
     maybePeople === 0
-      ? `Probably no people among ${count(cloners, "unique cloner")}`
-      : `${maybePeople.toLocaleString("en-US")} of ${count(cloners, "unique cloner")} may be people`
+      ? `Probably no people among ${count(cloners, "daily cloner")}`
+      : `${maybePeople.toLocaleString("en-US")} of ${count(cloners, "daily cloner")} may be people`
   const reason =
     automated === 0
       ? "All of them came on days when someone also viewed that repo."
