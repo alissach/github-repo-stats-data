@@ -3,6 +3,9 @@
 Long-term GitHub traffic stats (views, clones, referrers, stars) for my Chrome extensions, collected daily by [jgehrcke/github-repo-stats](https://github.com/jgehrcke/github-repo-stats). GitHub itself only keeps 14 days of traffic data.
 
 - **Workflow:** [`.github/workflows/repostats.yml`](.github/workflows/repostats.yml) runs daily at 23:00 UTC (or manually from the Actions tab). Add a repo by adding it to the `statsRepo` list.
+- **Dashboard:** [alissach.github.io/github-repo-stats-data](https://alissach.github.io/github-repo-stats-data/) shows all tracked repos with date and repo filters. The source is in [`dashboard/`](dashboard) (React, Tailwind, shadcn/ui), and the workflow rebuilds it after every run. To run it locally, check out the data branch into a folder, then:
+  1. `python scripts/build_dashboard_data.py <data-branch-folder> dashboard/public/data.json`
+  2. `cd dashboard && npm ci && npm run dev`
 - **Reports:** on the [`github-repo-stats`](../../tree/github-repo-stats) branch, one folder per tracked repo (HTML + PDF), served via GitHub Pages:
   - [job-scraper-to-airtable](https://alissach.github.io/github-repo-stats-data/alissach/job-scraper-to-airtable/latest-report/report.html)
   - [chrome-url-redirect](https://alissach.github.io/github-repo-stats-data/alissach/chrome-url-redirect/latest-report/report.html)

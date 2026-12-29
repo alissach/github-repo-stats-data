@@ -1,0 +1,127 @@
+export type Metric = "views" | "visitors" | "clones" | "cloners"
+type DailyRow = [date: string, views: number, visitors: number, clones: number, cloners: number]
+type SnapshotRow = [name: string, total: number, unique: number]
+type SnapshotKind = "paths" | "referrers"
+
+export type Repo = {
+  name: string
+  owner: string
+  daily: DailyRow[]
+  paths: Record<string, SnapshotRow[]>
+  referrers: Record<string, SnapshotRow[]>
+}
+
+/** Inclusive on both ends. Dates are YYYY-MM-DD strings in UTC, like GitHub's. */
+export type Range = { from: string; to: string }
+export type Bucket = Range & { label: string }
+
+export const METRICS: Metric[] = ["views", "visitors", "clones", "cloners"]
+const COLUMN: Record<Metric, 1 | 2 | 3 | 4> = { views: 1, visitors: 2, clones: 3, cloners: 4 }
+const DAY_MS = 86_400_000
+const MAIN_PAGE = "Main page"
+
+export const addDays = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10)
+
+export const dayCount = ({ from, to }: Range) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS) + 1
+
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", ...options })
+
+export const shortDate = (date: string) => format(date, { month: "short", day: "numeric" })
+export const longDate = (date: string) =>
+  format(date, { month: "short", day: "numeric", year: "numeric" })
+
+export function formatRange({ from, to }: Range) {
+  if (from === to) return longDate(to)
+  return `${from.slice(0, 4) === to.slice(0, 4) ? shortDate(from) : longDate(from)} – ${longDate(to)}`
+}
+
+export function dataBounds(repos: Repo[]): Range {
+  const dates = repos.flatMap((r) => r.daily.map((row) => row[0])).sort()
+  return { from: dates[0], to: dates[dates.length - 1] }
+}
+
+export const sum = (repos: Repo[], metric: Metric, { from, to }: Range) =>
+  repos.reduce(
+    (total, repo) =>
+      repo.daily.reduce(
+        (n, row) => (row[0] >= from && row[0] <= to ? n + row[COLUMN[metric]] : n),
+        total
+      ),
+    0
+  )
+
+/** Same-length period right before `range`, or null if the data doesn't cover it. */
+export function previousRange(range: Range, bounds: Range): Range | null {
+  const previous = { from: addDays(range.from, -dayCount(range)), to: addDays(range.from, -1) }
+  return previous.from >= bounds.from ? previous : null
+}
+
+export const bucketUnit = (range: Range) => {
+  const days = dayCount(range)
+  return days <= 31 ? "day" : days <= 190 ? "week" : "month"
+}
+
+/** Days, 7-day blocks or calendar months, so bars stay readable at any range. */
+export function buckets(range: Range): Bucket[] {
+  const unit = bucketUnit(range)
+  const result: Bucket[] = []
+  // Walk backwards so the most recent 7-day block is always a full one
+  let to = range.to
+  while (to >= range.from) {
+    let from = to
+    if (unit === "week") from = addDays(to, -6)
+    if (unit === "month") from = `${to.slice(0, 7)}-01`
+    if (from < range.from) from = range.from
+    result.unshift({
+      from,
+      to,
+      label: unit === "month" ? format(from, { month: "short", year: "2-digit" }) : shortDate(from),
+    })
+    to = addDays(from, -1)
+  }
+  return result
+}
+
+/**
+ * Top entries from the newest snapshot in range. Each snapshot already covers
+ * the 14 days before it, so summing several would count visits repeatedly.
+ * A repo with no file on that day had nothing to report.
+ */
+export function topEntries(allRepos: Repo[], repos: Repo[], kind: SnapshotKind, range: Range) {
+  // Runs happen the day after the last full day of data
+  const last = addDays(range.to, 1)
+  const day = allRepos
+    .flatMap((r) => [...Object.keys(r.paths), ...Object.keys(r.referrers)])
+    .filter((d) => d >= range.from && d <= last)
+    .sort()
+    .pop()
+  if (!day) return { day: null, entries: [] }
+
+  const totals = new Map<string, { total: number; unique: number }>()
+  for (const repo of repos) {
+    const root = `/${repo.owner}/${repo.name}`
+    for (const [name, total, unique] of repo[kind][day] ?? []) {
+      let label = name
+      if (kind === "paths") {
+        const path = name.startsWith(root) ? name.slice(root.length) || MAIN_PAGE : name
+        label = repos.length > 1 ? `${repo.name}${path === MAIN_PAGE ? "" : path}` : path
+      }
+      const entry = totals.get(label) ?? { total: 0, unique: 0 }
+      totals.set(label, { total: entry.total + total, unique: entry.unique + unique })
+    }
+  }
+  const entries = [...totals]
+    .map(([name, counts]) => ({ name, ...counts }))
+    .sort((a, b) => b.total - a.total || b.unique - a.unique || a.name.localeCompare(b.name))
+    .slice(0, 10)
+  return { day, entries }
+}
+
+/** A repo keeps its color no matter which filter is on. */
+export const repoColor = (allRepos: Repo[], repo: Repo) => {
+  const index = allRepos.indexOf(repo)
+  return index < 8 ? `var(--series-${index + 1})` : "var(--muted-foreground)"
+}
