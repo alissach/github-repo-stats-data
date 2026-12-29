@@ -6,12 +6,14 @@ import { dayCount, type Range } from "@/lib/stats"
 export function StatCard({
   label,
   value,
+  detail,
   previous,
   previousRange,
   info,
 }: {
   label: string
   value: number
+  detail?: string
   previous: number
   previousRange: Range | null
   info?: { title: string; body: string[] }
@@ -43,7 +45,10 @@ export function StatCard({
           </Popover>
         )}
       </div>
-      <p className="text-3xl font-semibold">{value.toLocaleString("en-US")}</p>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-3xl font-semibold">{value.toLocaleString("en-US")}</span>
+        {detail && <span className="text-sm text-muted-foreground">{detail}</span>}
+      </p>
       {previousRange ? (
         <p className="flex items-start gap-1 text-xs text-muted-foreground">
           <Icon aria-hidden className="mt-px size-3.5 shrink-0" />

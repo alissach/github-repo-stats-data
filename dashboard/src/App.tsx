@@ -10,12 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { addDays, dataBounds, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
-const STAT_LABELS: [Metric, string][] = [
-  ["views", "Views"],
-  ["visitors", "Unique visitors"],
-  ["others", "Other visitors (est.)"],
-  ["clones", "Clones"],
-  ["cloners", "Unique cloners"],
+const STATS: { metric: Metric; label: string; unique?: { metric: Metric; label: string } }[] = [
+  { metric: "views", label: "Views", unique: { metric: "visitors", label: "unique visitors" } },
+  { metric: "others", label: "Other visitors (est.)" },
+  { metric: "clones", label: "Clones", unique: { metric: "cloners", label: "unique cloners" } },
 ]
 
 const OTHERS_INFO = {
@@ -162,12 +160,13 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
         </Select>
       </section>
 
-      <section aria-label="Totals" className="grid grid-cols-2 gap-4 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-5">
-        {STAT_LABELS.map(([metric, label]) => (
+      <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
+        {STATS.map(({ metric, label, unique }) => (
           <StatCard
             key={metric}
             label={label}
             value={sum(repos, metric, range)}
+            detail={unique && `${sum(repos, unique.metric, range).toLocaleString("en-US")} ${unique.label}`}
             previous={previous ? sum(repos, metric, previous) : 0}
             previousRange={previous}
             info={metric === "others" ? OTHERS_INFO : undefined}
