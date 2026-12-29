@@ -17,6 +17,7 @@
   --accent: #ececec;
   --destructive: #c42b2c;
   --border: #e2e2e2;
+  --card-border: #e2e2e2;
   --input: #8a8a8a;
   --ring: #257de0;
   --grid: #e7e7e7;
@@ -24,8 +25,8 @@
   --bar-list: #cce3fd;
   /* Fixed order, checked for color-blind separation. See lib/stats.ts */
   --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
+  --series-2: #d4500f;
+  --series-3: #008f72;
   --series-4: #f2a600;
   --series-5: #ee7fac;
   --series-6: #008a17;
@@ -46,6 +47,7 @@
   --accent: #303030;
   --destructive: #eb6263;
   --border: #303030;
+  --card-border: #666666;
   --input: #767676;
   --ring: #338ced;
   --grid: #303030;
@@ -82,6 +84,7 @@
   --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-card-border: var(--card-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
