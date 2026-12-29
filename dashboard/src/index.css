@@ -87,6 +87,10 @@
 }
 
 @layer base {
+  /* Keeps keyboard focus from landing behind the sticky filters */
+  :is(a, button, summary, svg, [tabindex]):not([data-sticky] *) {
+    scroll-margin-top: 8rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }

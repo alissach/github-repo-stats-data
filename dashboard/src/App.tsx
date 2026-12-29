@@ -18,6 +18,14 @@ const STAT_LABELS: [Metric, string][] = [
   ["cloners", "Unique cloners"],
 ]
 
+const OTHERS_INFO = {
+  title: "How other visitors are estimated",
+  body: [
+    "GitHub doesn't say who visited. For each repo and day, this takes the unique visitors and subtracts one for the repo owner, then adds up the days. For example, 9 visitors counts as 8 others, and 1 counts as 0.",
+    "It runs low on days the owner didn't visit, and can run high if the owner used more than one device or bots visited. Someone who visits on two days, or two repos, counts twice.",
+  ],
+}
+
 type Filters = { repo: string; preset: string; custom: Range | null }
 
 const isDate = (value: string | null): value is string =>
@@ -129,7 +137,11 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
 
   return (
     <>
-      <section aria-label="Filters" className="flex flex-wrap items-center gap-2">
+      <section
+        aria-label="Filters"
+        data-sticky
+        className="sticky top-0 z-20 -mx-4 -my-3 flex flex-wrap items-center gap-2 border-b bg-background px-4 py-3 sm:-mx-6 sm:px-6"
+      >
         <DateFilter
           preset={filters.preset}
           range={range}
@@ -138,7 +150,7 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
           onCustom={(custom) => update({ preset: "", custom })}
         />
         <Select value={selected?.name ?? "all"} onValueChange={(repo) => update({ repo })}>
-          <SelectTrigger aria-label="Repo" className="bg-card dark:bg-card">
+          <SelectTrigger aria-label="Repo" className="bg-card max-sm:min-w-0 max-sm:flex-1 dark:bg-card">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -158,18 +170,9 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
             value={sum(repos, metric, range)}
             previous={previous ? sum(repos, metric, previous) : 0}
             previousRange={previous}
+            info={metric === "others" ? OTHERS_INFO : undefined}
           />
         ))}
-      </section>
-
-      <section className="-mt-2 max-w-3xl text-sm text-muted-foreground">
-        <h2 className="font-medium text-foreground">How other visitors are estimated</h2>
-        <p>
-          GitHub doesn't say who visited. For each repo and day, this takes the unique visitors and subtracts one for
-          the repo owner, then adds up the days. For example, 9 visitors counts as 8 others, and 1 counts as 0. It runs
-          low on days the owner didn't visit, and can run high if the owner used more than one device or bots visited.
-          Someone who visits on two days, or two repos, counts twice.
-        </p>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">

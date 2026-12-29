@@ -36,7 +36,7 @@ export function DateFilter({
   const [draft, setDraft] = useState<DateRange>()
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <ToggleGroup
         type="single"
         variant="outline"
@@ -106,6 +106,6 @@ export function DateFilter({
           </div>
         </PopoverContent>
       </Popover>
-    </div>
+    </>
   )
 }

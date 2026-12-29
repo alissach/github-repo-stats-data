@@ -1,5 +1,6 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Info } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { dayCount, type Range } from "@/lib/stats"
 
 export function StatCard({
@@ -7,17 +8,41 @@ export function StatCard({
   value,
   previous,
   previousRange,
+  info,
 }: {
   label: string
   value: number
   previous: number
   previousRange: Range | null
+  info?: { title: string; body: string[] }
 }) {
   const change = value - previous
   const Icon = change > 0 ? ArrowUpRight : change < 0 ? ArrowDownRight : ArrowRight
   return (
     <Card className="gap-1 px-5 py-4">
-      <h2 className="text-sm text-muted-foreground">{label}</h2>
+      <div className="flex items-start justify-between gap-1">
+        <h2 className="text-sm text-muted-foreground">{label}</h2>
+        {info && (
+          <Popover>
+            <PopoverTrigger
+              aria-label={info.title}
+              className="-mt-0.5 -mr-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              <Info aria-hidden className="size-4" />
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label={info.title}
+              collisionPadding={16}
+              className="grid w-80 max-w-[calc(100vw-2rem)] gap-2 text-sm"
+            >
+              <p className="font-medium">{info.title}</p>
+              {info.body.map((text) => (
+                <p key={text} className="text-muted-foreground">{text}</p>
+              ))}
+            </PopoverContent>
+          </Popover>
+        )}
+      </div>
       <p className="text-3xl font-semibold">{value.toLocaleString("en-US")}</p>
       {previousRange ? (
         <p className="flex items-start gap-1 text-xs text-muted-foreground">
