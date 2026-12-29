@@ -12,6 +12,10 @@ import pathlib
 import re
 import sys
 
+# Shown first in this order. The dashboard opens on the first one.
+# Other repos follow, oldest data first.
+PINNED = ["job-scraper-to-airtable"]
+
 SNAPSHOT = re.compile(r"^(\d{4}-\d{2}-\d{2})_\d+_top_(paths|referrers)_snapshot\.csv$")
 
 
@@ -73,8 +77,14 @@ def main() -> None:
     ]
     if not any(repo["daily"] for repo in repos):
         sys.exit(f"no traffic data found in {root}")
-    # Oldest first, so adding a repo later doesn't change existing chart colors
-    repos.sort(key=lambda r: (r["daily"][0][0] if r["daily"] else "9999", r["name"]))
+    # A stable order also keeps each repo's chart color when a repo is added
+    repos.sort(
+        key=lambda r: (
+            PINNED.index(r["name"]) if r["name"] in PINNED else len(PINNED),
+            r["daily"][0][0] if r["daily"] else "9999",
+            r["name"],
+        )
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"repos": repos}, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {output} ({len(repos)} repos)")

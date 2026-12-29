@@ -9,7 +9,7 @@ import { Summary } from "@/components/summary"
 import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { addDays, busiestRepo, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
+import { addDays, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
 // GitHub counts people per day. Added up, that is the most there could be,
@@ -134,9 +134,9 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
 
   const bounds = dataBounds(allRepos)
   const range = resolveRange(filters, bounds)
-  // Opens on the repo with the most views unless the URL names another
+  // Opens on the first repo unless the URL names another
   const selected =
-    filters.repo === "all" ? undefined : (allRepos.find((r) => r.name === filters.repo) ?? busiestRepo(allRepos))
+    filters.repo === "all" ? undefined : (allRepos.find((r) => r.name === filters.repo) ?? allRepos[0])
   const repos = selected ? [selected] : allRepos
   const previous = previousRange(range, bounds)
   const referrers = topEntries(allRepos, repos, "referrers", range)
