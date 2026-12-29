@@ -3,12 +3,13 @@ import { Moon, Sun } from "lucide-react"
 import { BarList } from "@/components/bar-list"
 import { DataTable } from "@/components/data-table"
 import { DateFilter, PRESETS } from "@/components/date-filter"
+import { StarsAndForks } from "@/components/stars-forks"
 import { StatCard } from "@/components/stat-card"
 import { Summary } from "@/components/summary"
 import { TrafficChart } from "@/components/traffic-chart"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { addDays, dataBounds, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
+import { addDays, dataBounds, entryTrends, longDate, previousRange, sum, topEntries, type Metric, type Range, type Repo } from "@/lib/stats"
 import { applyTheme, initialTheme, saveTheme } from "@/lib/theme"
 
 // GitHub counts people per day. Added up, that is the most there could be,
@@ -205,9 +206,11 @@ function Dashboard({ allRepos }: { allRepos: Repo[] }) {
             { metric: "cloners", label: "Cloners", description: "How many people or bots cloned each day. Cloning again another day is counted again." },
           ]}
         />
-        <BarList title="Referrers" description="Sites that sent visitors here. Typed and bookmarked links aren't listed." {...referrers} />
-        <BarList title="Top pages" description="The pages people opened most inside the repo." {...paths} />
+        <BarList title="Referrers" description="Sites that sent visitors here. Typed and bookmarked links aren't listed." {...referrers} trends={entryTrends(allRepos, repos, "referrers", range)} range={range} />
+        <BarList title="Top pages" description="The pages people opened most inside the repo." {...paths} trends={entryTrends(allRepos, repos, "paths", range)} range={range} />
       </div>
+
+      <StarsAndForks repos={repos} range={range} />
 
       <DataTable repos={repos} range={range} />
 

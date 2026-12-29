@@ -20,6 +20,13 @@ def read_csv(path: pathlib.Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def read_totals(path: pathlib.Path, column: str) -> list[list]:
+    """Running total per day. The action writes no file while the total is 0."""
+    if not path.exists():
+        return []
+    return sorted([row["time_iso8601"][:10], int(row[column])] for row in read_csv(path))
+
+
 def load_repo(repo_dir: pathlib.Path) -> dict:
     data_dir = repo_dir / "ghrs-data"
     # One [date, views, visitors, clones, cloners] row per day
@@ -53,6 +60,8 @@ def load_repo(repo_dir: pathlib.Path) -> dict:
         "owner": repo_dir.parent.name,
         "daily": sorted(daily),
         **snapshots,
+        "stars": read_totals(data_dir / "stargazers.csv", "stars_cumulative"),
+        "forks": read_totals(data_dir / "forks.csv", "forks_cumulative"),
     }
 
 
