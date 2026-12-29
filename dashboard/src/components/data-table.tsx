@@ -5,7 +5,7 @@ const HEADINGS = ["Views", "Visitors", "Others (est.)", "Clones", "Cloners"]
 
 export function DataTable({ repos, range }: { repos: Repo[]; range: Range }) {
   return (
-    <details className="rounded-xl border bg-card shadow-sm">
+    <details className="rounded-xl border border-card-border bg-card shadow-sm">
       <summary className="cursor-pointer rounded-xl px-6 py-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
         Data table, per {bucketUnit(range)}
       </summary>
